@@ -53,7 +53,7 @@ function dayCard(d) {
 
 function dayPicker() {
   return `<div class="day-picker">${data.days.map((d) =>
-    `<button data-day="${d.n}" class="${d.n === dayNo ? 'on' : ''}" aria-label="${d.n} Kasım">${d.n}</button>`).join('')}</div>`;
+    `<button data-day="${d.n}" class="${d.n === dayNo ? 'on' : ''}" aria-label="${d.n} ${data.monLong}">${d.n}</button>`).join('')}</div>`;
 }
 
 const views = {
@@ -66,24 +66,26 @@ const views = {
   },
   tickets() {
     const ready = data.tickets.map((t) => `<div class="card"><div class="row">
-      <h3>${esc(t.title)}</h3><span class="when">${t.day ? `${t.day} Kas ` : ''}${esc(t.time)}</span>
+      <h3>${esc(t.title)}</h3><span class="when">${t.day ? `${t.day} ${data.mon} ` : ''}${esc(t.time)}</span>
       <div class="sub">${esc(t.who)} · ${esc(t.note)}<br>${esc(t.refs)}</div></div>
       <button class="open-btn" data-ticket="${esc(t.id)}">Bileti aç</button></div>`).join('');
     const booked = data.bookings.map((b) => `<div class="card"><div class="row">
-      <h3>${esc(b.title)}</h3><span class="when">${b.day} Kas</span>
+      <h3>${esc(b.title)}</h3><span class="when">${b.day} ${data.mon}</span>
       <div class="sub">${esc(b.detail)}</div></div>
       ${b.phone ? `<a class="chip" href="tel:${esc(b.phone)}">Ara</a>` : ''}</div>`).join('');
     const todo = data.pending.map((p) => `<div class="card"><div class="row">
-      <h3>${esc(p.title)}</h3><span class="when">${p.day} Kas ${esc(p.time)}</span>
+      <h3>${esc(p.title)}</h3><span class="when">${p.day} ${data.mon} ${esc(p.time)}</span>
       <div class="sub"><span class="badge todo">Alınmadı</span></div></div>
       <a class="open-btn" target="_blank" rel="noopener" href="${esc(p.url)}">Resmi site</a></div>`).join('');
-    return `<h2 class="section-label">Biletler</h2>${ready}
+    return `${ready ? `<h2 class="section-label">Biletler</h2>${ready}` : ''}
       <h2 class="section-label">Rezervasyonlar</h2>${booked}
       ${todo ? `<h2 class="section-label">Alınacaklar</h2>${todo}` : ''}`;
   },
   info() {
     return `<h2 class="section-label">Konaklama</h2><div class="card">${data.stay}</div>
-      <h2 class="section-label">Pratik bilgiler</h2>${data.info}`;
+      <h2 class="section-label">Pratik bilgiler</h2>${data.info}
+      ${data.links?.length ? `<h2 class="section-label">Diğer geziler</h2><div class="card">${data.links.map((l) =>
+        `<a class="open-btn" href="${esc(l.href)}">${esc(l.label)}</a>`).join('')}</div>` : ''}`;
   },
 };
 
