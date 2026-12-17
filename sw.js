@@ -1,12 +1,10 @@
-// Ağ öncelikli; bağlantı yoksa son kopyadan çalışır. Biletler önceden indirilir, internetsiz de açılır.
-const CACHE = 'gezi-v1';
-const SHELL = ['./', 'app.js', 'app.css', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'vault/meta.json', 'vault/content.enc'];
+// Ağ öncelikli; bağlantı yoksa son kopyadan çalışır. İspanya kısmı kendi sw'sini kullanır (ispanya/sw.js).
+const CACHE = 'pristina-v2';
+const SHELL = ['./', 'app.js', 'app.css', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'data/content.json'];
 
 async function refresh() {
   const cache = await caches.open(CACHE);
   await cache.addAll(SHELL);
-  const meta = await (await cache.match('vault/meta.json')).json();
-  await cache.addAll(meta.files);
 }
 
 self.addEventListener('install', (e) => {
@@ -23,7 +21,6 @@ self.addEventListener('fetch', (e) => {
       const res = await fetch(e.request);
       if (res.ok) {
         await cache.put(e.request, res.clone());
-        if (e.request.url.endsWith('vault/meta.json')) e.waitUntil(res.clone().json().then((m) => cache.addAll(m.files)).catch(() => {}));
       }
       return res;
     } catch (err) {

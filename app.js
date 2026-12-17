@@ -8,6 +8,8 @@ const store = {
   clear() { try { localStorage.removeItem(KEY_STORE); } catch {} },
 };
 
+// data-public: içerik şifresiz (data/content.json); parola sorulmaz.
+const PUBLIC = document.body.dataset.public === '1';
 let key, data, tab = 'today', dayNo = 1;
 const blobs = new Map();
 
@@ -25,8 +27,15 @@ async function open(path) {
   return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
 }
 
+async function load() {
+  if (!PUBLIC) return JSON.parse(new TextDecoder().decode(await open('vault/content.enc')));
+  const res = await fetch('data/content.json');
+  if (!res.ok) throw new Error('net');
+  return res.json();
+}
+
 async function unlock() {
-  data = JSON.parse(new TextDecoder().decode(await open('vault/content.enc')));
+  data = await load();
   const today = new Date().toLocaleDateString('sv-SE');
   dayNo = (data.days.find((d) => d.iso === today) || data.days[0]).n;
   $('lock').hidden = true;
@@ -129,7 +138,12 @@ document.addEventListener('click', (e) => {
 });
 
 $('viewer-close').onclick = () => $('viewer').close();
-$('logout').onclick = () => { store.clear(); location.reload(); };
+if (PUBLIC) {
+  $('logout').textContent = 'İspanya 🔒';
+  $('logout').onclick = () => { location.href = 'ispanya/'; };
+} else {
+  $('logout').onclick = () => { store.clear(); location.reload(); };
+}
 
 $('lock-form').onsubmit = async (e) => {
   e.preventDefault();
@@ -150,6 +164,10 @@ $('lock-form').onsubmit = async (e) => {
 
 (async () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (PUBLIC) {
+    try { await unlock(); } catch { $('view').textContent = 'Yüklenemedi. İnternet bağlantısını kontrol edin.'; $('app').hidden = false; }
+    return;
+  }
   const saved = store.get();
   if (!saved) return;
   try {
